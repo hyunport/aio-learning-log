@@ -12,6 +12,7 @@ dataclass:
     어떤 값이 필요한지 코드에서 더 분명하게 보여 줍니다.
 """
 
+# dataclasses 파이썬에 기본으로 제공해주는 것.
 from dataclasses import dataclass
 
 
@@ -22,3 +23,7 @@ class ChatMessage:
     question: str
     answer: str
     model: str
+
+    # answer: str
+    # model: str
+    # msg: str = "ok"
