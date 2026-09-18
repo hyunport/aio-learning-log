@@ -1,6 +1,6 @@
 # 시나리오: 수신자 PC에는 PostgreSQL·Redis·Ollama가 이미 Docker Container로 실행 중이다.
 # 수업 운영자가 Registry에 올린 Backend·Frontend Image만 내려받아 실행한다.
-name: simple-multi-llm-release
+name: multi-llm-release
 
 services:
   backend:
@@ -8,7 +8,7 @@ services:
     image: ${BACKEND_IMAGE:?BACKEND_IMAGE을 .env에 설정하세요}
     environment:
       REDIS_URL: ${REDIS_URL:-redis://host.docker.internal:6379/0}
-      DATABASE_URL: ${DATABASE_URL:-postgresql://agent_user:agent_pwd@host.docker.internal:5433/agent_db}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://agent_user:agent_pwd@host.docker.internal:5432/agent_db}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
