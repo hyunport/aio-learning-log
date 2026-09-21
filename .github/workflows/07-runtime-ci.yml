@@ -5,6 +5,8 @@ name: 07 Runtime CI
 on:
   # 모든 브랜치의 Push 중, 아래 경로가 변경된 경우에만 실행합니다.
   push:
+    branches:
+      -main
     paths:
       - "07_multi-agent-service-ops/00_runtime-and-deployment/**"
       - ".github/workflows/07-runtime-ci.yml"
