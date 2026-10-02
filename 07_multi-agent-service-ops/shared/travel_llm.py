@@ -24,7 +24,7 @@ DEFAULT_AGENT_PROVIDERS = {
     "reviewer_agent": "gemma",
     "router_agent": "openai",
     "supervisor_agent": "openai",
-    "analyst_agent": "gemini",
+    "analyst_agent": "openai",
     "developer_agent": "ollama",
     "support_agent": "gemini",
     "delivery_agent": "gemini",
@@ -61,7 +61,9 @@ def run_structured(provider: str, prompt: str, schema: type[T]) -> T:
     if provider == "gemini":
         from google import genai
 
-        response = genai.Client(api_key=os.environ["GEMINI_API_KEY"]).models.generate_content(
+
+        gemini_client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+        response = gemini_client.models.generate_content(
             model=model,
             contents=prompt,
             config={
@@ -82,7 +84,7 @@ def run_structured(provider: str, prompt: str, schema: type[T]) -> T:
                 "format": schema.model_json_schema(),
                 "stream": False,
             },
-            timeout=90,
+            timeout=180,
         )
         response.raise_for_status()
         return schema.model_validate_json(response.json()["message"]["content"])

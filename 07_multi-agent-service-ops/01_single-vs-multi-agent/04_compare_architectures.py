@@ -33,7 +33,7 @@ def architecture_estimation_agent(agent_count: int, *, orchestrated: bool) -> Ar
         )
     return ArchitectureEstimate(
         name="multi_agent_orchestration",
-        # Supervisor 1회 + Specialist N회 + 최종 Join 1회인 단순 추정입니다.
+        # Supervisor 1회 + Specialist N회 + 최종 J-oin 1회인 단순 추정입니다.
         llm_calls=agent_count + 2,
         context_copies=agent_count,
         independent_failure_points=agent_count + 2,
