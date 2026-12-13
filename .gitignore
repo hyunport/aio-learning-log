@@ -10,3 +10,9 @@ node_modules/
 .DS_Store
 graphify-out/
 .tdoc/
+
+# Windows 가상환경 폴더
+Lib/
+Scripts/
+pyvenv.cfg
+Include/
