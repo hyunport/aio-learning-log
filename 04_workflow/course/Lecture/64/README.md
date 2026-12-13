@@ -5,7 +5,7 @@
 - 단원: AI 워크플로우 개념 및 구성 요소 이해
 - 학습 내용: LLM·Tool·Memory 기반 AI Workflow 구조 이해, 업무 자동화 시나리오 분석
 - 실습 폴더: [Last3Mon/64](../../Last3Mon/64/README.md)
-- 수강생 저장소: [<수업 자료 저장소 주소>](<수업 자료 저장소 주소>) (공개) → WSL 홈에서 `git clone`, 매일 `git pull` (학생 폴더 `~/aio-01d4-stu`)
+- 수강생 저장소: <수업 자료 저장소 주소> (공개) → WSL 홈에서 `git clone`, 매일 `git pull` (학생 폴더 `~/aio-01d4-stu`)
 - 실습 환경: Windows 11 WSL(Ubuntu) + OpenAI API (`gpt-4.1-mini`, 키는 `Last3Mon/.env`) · 안 되면 Ollama 로컬 LLM (`gemma3:4b`)
 - **실습 준비: [00-DAY64-PREP.md](00-DAY64-PREP.md) (수업 전날까지 1~2절 완료)**
 

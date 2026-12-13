@@ -29,7 +29,7 @@ flowchart LR
 
 ## 1. WSL에 Docker 설치 (10분)
 
-Windows용 Docker Desktop은 쓰지 않습니다. **WSL(Ubuntu) 안에 Docker Engine을 직접 설치**하고, 컨테이너 상태를 보는 도구 **ctop**도 함께 설치합니다. 설치 스크립트와 설명은 [install-sh · 2. 시스템 & 컨테이너 DevOps](<설치 스크립트 주소>)의 **Docker**와 **ctop** 항목을 참고합니다.
+Windows용 Docker Desktop은 쓰지 않습니다. **WSL(Ubuntu) 안에 Docker Engine을 직접 설치**하고, 컨테이너 상태를 보는 도구 **ctop**도 함께 설치합니다. 설치 스크립트와 설명은 install-sh · 2. 시스템 & 컨테이너 DevOps의 **Docker**와 **ctop** 항목을 참고합니다.
 
 WSL 터미널에서 실행합니다.
 

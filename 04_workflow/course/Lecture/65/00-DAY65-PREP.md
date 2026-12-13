@@ -22,7 +22,7 @@ flowchart LR
 
 | 순서 | 할 일 | 시간 |
 | --- | --- | --- |
-| 1 | WSL에 Docker·ctop 설치 ([install-sh](<설치 스크립트 주소>)의 Docker·ctop), `docker version` 확인 | 10분 |
+| 1 | WSL에 Docker·ctop 설치 (install-sh의 Docker·ctop), `docker version` 확인 | 10분 |
 | 2 | `Last3Mon/.env` 확인 (64일차에 키를 넣어 둠) | 1분 |
 | 3 | WSL의 Ollama 서비스 멈추기 (`sudo systemctl stop ollama`) | 2분 |
 | 4 | `65/n8n/.env`에 64일차 모델 폴더 연결 (대체용) | 2분 |
