@@ -1,0 +1,26 @@
+[project]
+name = "tbench"
+version = "0.1.0"
+description = "HTTP/Webhook benchmark CLI & Textual TUI"
+readme = "README.md"
+authors = [
+    { name = "kwonohhyun", email = "hyunport@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.28.1",
+    "textual>=8.2.8",
+]
+
+[project.scripts]
+tbench = "tbench.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.1,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
+]

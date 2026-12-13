@@ -1,0 +1,16 @@
+[project]
+name = "tretry"
+version = "0.1.0"
+description = "Retry commands with backoff and fallback"
+requires-python = ">=3.12"
+dependencies = ["textual"]
+
+[project.scripts]
+tretry = "tretry.cli:main"
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

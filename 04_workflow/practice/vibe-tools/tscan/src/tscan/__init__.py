@@ -1,0 +1,1 @@
+"""Local secret scanner."""

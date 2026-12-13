@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tscan"
+version = "0.1.0"
+description = "Scan files and staged changes for secrets without revealing them"
+requires-python = ">=3.11"
+dependencies = ["textual>=0.80"]
+
+[project.scripts]
+tscan = "tscan.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]

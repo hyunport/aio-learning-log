@@ -1,0 +1,50 @@
+{
+  "name": "Broken Workflow for R5 Test",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "test-webhook"
+      },
+      "id": "node-1",
+      "name": "Webhook Start",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [100, 200]
+    },
+    {
+      "parameters": {},
+      "id": "node-2",
+      "name": "Valid Next Node",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [300, 200]
+    },
+    {
+      "parameters": {},
+      "id": "node-3",
+      "name": "OrphanNode",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [500, 400]
+    }
+  ],
+  "connections": {
+    "Webhook Start": {
+      "main": [
+        [
+          {
+            "node": "Valid Next Node",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "NonExistentNode",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

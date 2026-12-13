@@ -1,0 +1,16 @@
+{
+  "currency": "USD",
+  "unit": "per 1M tokens",
+  "checked": "2026-10-28",
+  "source": "OpenAI 모델 문서 (https://platform.openai.com/docs/pricing)",
+  "models": {
+    "gpt-4.1-mini": {
+      "input": 0.40,
+      "output": 1.60
+    },
+    "gpt-5.4-nano": {
+      "input": 0.20,
+      "output": 1.25
+    }
+  }
+}

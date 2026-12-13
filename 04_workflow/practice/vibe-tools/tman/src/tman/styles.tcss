@@ -1,0 +1,155 @@
+/* Tokyo Night: explicit palette also registered as the application's theme. */
+Screen {
+    background: #1a1b26;
+    color: #c0caf5;
+}
+#search-row {
+    height: 3;
+    margin: 1 2 0 2;
+}
+#brand {
+    width: 9;
+    height: 3;
+    content-align: left middle;
+    color: #7aa2f7;
+    text-style: bold;
+}
+#search-input {
+    width: 1fr;
+    border: tall #414868;
+    background: #16161e;
+}
+Input:focus {
+    border: tall #7aa2f7;
+}
+#completion-hint {
+    height: 1;
+    margin: 0 2 0 11;
+    color: #a9b1d6;
+}
+SourceBar {
+    height: auto;
+    min-height: 1;
+    margin: 1 2;
+}
+#command-title {
+    width: auto;
+    margin-right: 2;
+    color: #7aa2f7;
+    text-style: bold;
+}
+.source-badge {
+    width: auto;
+    height: 1;
+    padding: 0 1;
+    margin-right: 1;
+    background: #24283b;
+}
+.badge-ko, .badge-translated { color: #9ece6a; }
+.badge-en, .badge-partial { color: #e0af68; }
+.badge-man { color: #7dcfff; }
+.badge-platform, .badge-original { color: #bb9af7; }
+DocumentTabs { height: 1fr; }
+TabbedContent {
+    height: 1fr;
+    margin: 0 2;
+}
+ContentSwitcher, TabPane { height: 1fr; }
+TabPane { padding: 1 0 0 0; }
+Tabs { background: #16161e; }
+Tab { color: #a9b1d6; }
+Tab.-active { color: #7aa2f7; text-style: bold; }
+Underline > .underline--bar { color: #7aa2f7; }
+AnchoredScroll, ManViewport {
+    height: 1fr;
+    scrollbar-color: #414868;
+    scrollbar-color-hover: #7aa2f7;
+    scrollbar-color-active: #7dcfff;
+    scrollbar-background: #16161e;
+}
+#page-description, #more-info, #easy-introduction, #page-status {
+    height: auto;
+    margin: 0 1 1 1;
+}
+#page-description { color: #c0caf5; }
+#more-info { color: #7dcfff; }
+#easy-introduction { color: #a9b1d6; }
+#page-status { color: #a9b1d6; }
+#recommendations, #example-cards, #suggestion-list, #man-blocks { height: auto; }
+#recommendation-heading {
+    height: auto;
+    margin: 0 1 1 1;
+    color: #e0af68;
+    text-style: bold;
+}
+.example-card {
+    height: auto;
+    margin: 0 1 1 1;
+    padding: 1;
+    background: #24283b;
+    border-left: wide #414868;
+}
+.example-card.selected, .example-card:focus {
+    border-left: wide #7aa2f7;
+    background: #292e42;
+}
+.example-card.recommendation { border-left: wide #e0af68; }
+.example-card.recommendation.selected { border-left: wide #7dcfff; }
+.example-title { height: auto; text-style: bold; margin-bottom: 1; }
+.easy-note { height: auto; color: #a9b1d6; margin-bottom: 1; }
+.command-code {
+    height: auto;
+    padding: 0 1;
+    background: #16161e;
+}
+.command-choice {
+    height: auto;
+    min-height: 1;
+    margin: 0 1 1 1;
+    padding: 0 1;
+    border-left: wide #414868;
+}
+.command-choice.selected, .command-choice:focus {
+    border-left: wide #7aa2f7;
+    background: #292e42;
+}
+#man-status, #man-boundary { height: auto; color: #a9b1d6; margin: 0 1 1 1; }
+.man-block { height: auto; margin: 0 1 1 1; }
+.man-heading { margin-top: 1; text-style: bold; }
+.man-blank { height: 1; margin: 0; }
+.man-option, .man-code, .man-synopsis { background: #16161e; padding: 0 1; }
+ActivityBar {
+    dock: bottom;
+    height: auto;
+    padding: 0 2;
+    background: #16161e;
+}
+#activity-message, #progress-summary { height: auto; }
+#activity-message { color: #a9b1d6; }
+#activity-message.status-error { color: #f7768e; }
+#activity-message.status-warning { color: #e0af68; }
+#activity-message.status-success { color: #9ece6a; }
+#translation-progress { height: 1; width: 100%; }
+#translation-progress Bar { width: 1fr; }
+#progress-summary { color: #7dcfff; }
+#shortcut-bar {
+    dock: bottom;
+    height: auto;
+    padding: 0 1;
+    background: #24283b;
+}
+GoalScreen {
+    align: center middle;
+    background: #16161e 80%;
+}
+#goal-dialog {
+    width: 70%;
+    max-width: 80;
+    height: auto;
+    padding: 1 2;
+    border: round #7aa2f7;
+    background: #24283b;
+}
+.dialog-title { height: auto; margin-bottom: 1; color: #7aa2f7; text-style: bold; }
+.dialog-buttons { height: auto; align-horizontal: right; margin-top: 1; }
+.dialog-buttons Button { margin-left: 1; }

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tcost"
+version = "0.1.0"
+description = "Estimate LLM prompt and workflow token costs and summarize run usage without calling OpenAI"
+requires-python = ">=3.11"
+dependencies = [
+  "textual>=0.80",
+  "tiktoken>=0.7",
+]
+
+[project.scripts]
+tcost = "tcost.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tcost"]

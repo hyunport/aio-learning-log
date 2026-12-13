@@ -1,0 +1,20 @@
+[project]
+name = "turl"
+version = "0.1.0"
+description = "A Textual terminal interface for curl"
+requires-python = ">=3.11"
+dependencies = ["textual>=1.0,<9"]
+
+[project.scripts]
+turl = "turl.app:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
