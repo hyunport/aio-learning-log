@@ -1,0 +1,27 @@
+name: MCP Server CI
+on:
+  push:
+    paths:
+      - 'mcp_server/**'
+      - '.github/workflows/mcp-server-ci.yml'
+  pull_request:
+    paths:
+      - 'mcp_server/**'
+      - '.github/workflows/mcp-server-ci.yml'
+  workflow_dispatch:
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp_server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: mcp_server/requirements.txt
+      - run: python -m pip install -r requirements.txt pytest
+      - run: python -m pytest -q
+      - run: docker build -t weather-mcp:ci .

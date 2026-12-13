@@ -1,0 +1,17 @@
+name: weather-mcp
+services:
+  weather-mcp:
+    build: .
+    env_file: .env.docker
+    ports:
+      - "127.0.0.1:8010:8010"
+    networks:
+      - weather-mcp-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+networks:
+  weather-mcp-net:
+    external: true

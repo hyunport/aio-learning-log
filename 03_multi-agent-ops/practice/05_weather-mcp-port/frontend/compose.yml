@@ -1,0 +1,12 @@
+name: weather-frontend
+services:
+  frontend:
+    build: .
+    env_file: .env.docker
+    ports:
+      - "127.0.0.1:8501:8501"
+    networks:
+      - weather-mcp-net
+networks:
+  weather-mcp-net:
+    external: true
