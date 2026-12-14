@@ -1,0 +1,184 @@
+{
+  "updatedAt": "2026-10-15 06:15:31.602",
+  "createdAt": "2026-10-15 06:15:31.602",
+  "id": "ulISDSWkqnhlvD0f",
+  "name": "65-01 Condition basics",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "d56e827a-5c38-4f1c-8c2c-ba1510a8729c",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Three sample requests. In a real workflow they would come from a form, mail or webhook.\nreturn [\n  { json: { id: 'T-1', text: 'VPN이 끊겨서 고객 미팅에 들어갈 수 없어요', priority: 'urgent' } },\n  { json: { id: 'T-2', text: '프린터 토너 교체를 요청합니다', priority: 'normal' } },\n  { json: { id: 'T-3', text: '계정이 잠겨서 결재를 올릴 수 없어요', priority: 'urgent' } },\n];"
+      },
+      "id": "c7f33b14-1920-481a-ba4a-78a1b0829c08",
+      "name": "Sample requests",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -464,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4db4fdb9-dbaf-51bb-aaf9-16a54ef93027",
+              "leftValue": "={{ $json.priority }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "urgent"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "39dffd22-bd0f-4a07-a753-18a60f3ea052",
+      "name": "Is urgent?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -240,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1f7b6098-3185-56cc-9d8e-4bcfec1e7ba4",
+              "name": "route",
+              "value": "즉시 담당자 연결",
+              "type": "string"
+            },
+            {
+              "id": "c01612ed-a8a0-5a0a-83b9-93f6ad2eaf31",
+              "name": "sla_minutes",
+              "value": "30",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "8164ce1a-e0d3-4d83-9b1c-85fb61772ad5",
+      "name": "Urgent route",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e7c65f93-009f-5a5a-8cad-71abcc7cc569",
+              "name": "route",
+              "value": "일반 접수",
+              "type": "string"
+            },
+            {
+              "id": "7148df87-83e5-54ca-9d67-619c60e6fe54",
+              "name": "sla_minutes",
+              "value": "480",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "7b388045-a57e-4f5f-931d-447712f52d13",
+      "name": "Normal route",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        208
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Sample requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample requests": {
+      "main": [
+        [
+          {
+            "node": "Is urgent?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is urgent?": {
+      "main": [
+        [
+          {
+            "node": "Urgent route",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Normal route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "4ee748f2-af50-4472-9a17-c531d1ae1c14",
+  "activeVersionId": null,
+  "versionCounter": 1,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": []
+}

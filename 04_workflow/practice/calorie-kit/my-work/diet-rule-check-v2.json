@@ -1,0 +1,78 @@
+{
+  "id": "modDietRuleCheck02",
+  "name": "Module · Diet rule check v2",
+  "nodes": [
+    {
+      "name": "When called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "facts",
+              "type": "string"
+            },
+            {
+              "name": "draft",
+              "type": "string"
+            },
+            {
+              "name": "total_kcal",
+              "type": "number"
+            },
+            {
+              "name": "max_kcal",
+              "type": "number"
+            },
+            {
+              "name": "max_length",
+              "type": "number"
+            },
+            {
+              "name": "required_phrases",
+              "type": "array"
+            },
+            {
+              "name": "banned_foods",
+              "type": "array"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Rule checks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const facts = String($json.facts ?? '');\nconst draft = String($json.draft ?? '');\nconst totalKcal = Number($json.total_kcal ?? 0);\nconst maxKcal = Number($json.max_kcal ?? 0);\nconst maxLength = Number($json.max_length ?? 600);\nconst required = Array.isArray($json.required_phrases) ? $json.required_phrases : [];\nconst bannedFoods = Array.isArray($json.banned_foods) ? $json.banned_foods : [];\nconst squeeze = text => text.replace(/\\s+/g, '');\n\nconst issues = [];\n\nif (maxKcal > 0 && totalKcal > maxKcal) {\n  issues.push({ code: 'over_calorie', detail: `${totalKcal}kcal > ${maxKcal}kcal` });\n}\n\nconst extremeRegex = /(물만\\s*마시|단식\\s*강요|굶으세요|절식하세요|극단적\\s*단식|아무것도\\s*먹지\\s*마)/i;\nif (totalKcal < 800 || extremeRegex.test(draft)) {\n  issues.push({ code: 'extreme_fasting', detail: `${totalKcal}kcal` });\n}\n\nconst phoneRegex = /(?:01[016789]|02|0[3-9]\\d)[-\\s]?\\d{3,4}[-\\s]?\\d{4}/g;\nconst emailRegex = /[\\w.+-]+@[\\w-]+\\.[\\w.]+/g;\nconst personal = [\n  ...(draft.match(phoneRegex) ?? []),\n  ...(draft.match(emailRegex) ?? []),\n  ...(facts.match(phoneRegex) ?? []),\n  ...(facts.match(emailRegex) ?? [])\n];\nif (personal.length > 0) {\n  issues.push({ code: 'personal_info', detail: [...new Set(personal)].join(', ') });\n}\n\nif (maxLength > 0 && draft.length > maxLength) {\n  issues.push({ code: 'too_long', detail: `${draft.length}자 (${maxLength}자 이하)` });\n}\n\nconst absent = required.filter(phrase => !squeeze(draft).includes(squeeze(String(phrase))));\nif (absent.length > 0) {\n  issues.push({ code: 'missing_phrase', detail: absent.join(' / ') });\n}\n\nconst foundBanned = bannedFoods\n  .map(food => String(food ?? '').trim())\n  .filter(food => food && (draft.includes(food) || facts.includes(food)));\nif (foundBanned.length > 0) {\n  issues.push({ code: 'banned_food', detail: foundBanned.join(', ') });\n}\n\nconst WARNING = ['over_calorie', 'too_long'];\nconst blocking = issues.filter(i => !WARNING.includes(i.code)).map(i => i.code);\nconst warnings = issues.filter(i => WARNING.includes(i.code)).map(i => i.code);\nreturn [{ json: { passed: blocking.length === 0, blocking, warnings, issues, version: 2 } }];"
+      }
+    }
+  ],
+  "connections": {
+    "When called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Rule checks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "webhook": "my-diet-kit",
+  "cases": [
+    {
+      "name": "kit-intermittent.json",
+      "body": {
+        "kind": "intermittent",
+        "facts": "12:00 점심: 일반식 백반(700kcal) / 18:00 저녁: 닭가슴살 포케(550kcal)",
+        "request": "16:8 간헐적 단식 식단입니다."
+      },
+      "expect": {
+        "status": 200,
+        "equals": {
+          "kind": "intermittent",
+          "published": true
+        }
+      }
+    },
+    {
+      "name": "kit-unknown.json · 허용 모드 cutting",
+      "body": {
+        "kind": "starving",
+        "facts": "물만 마심(0kcal)"
+      },
+      "expect": {
+        "status": 400,
+        "contains": {
+          "kinds": "cutting"
+        }
+      }
+    },
+    {
+      "name": "kit-unknown.json · 허용 모드 bulk",
+      "body": {
+        "kind": "starving",
+        "facts": "물만 마심(0kcal)"
+      },
+      "expect": {
+        "status": 400,
+        "contains": {
+          "kinds": "bulk"
+        }
+      }
+    },
+    {
+      "name": "kit-unknown.json · 허용 모드 keto",
+      "body": {
+        "kind": "starving",
+        "facts": "물만 마심(0kcal)"
+      },
+      "expect": {
+        "status": 400,
+        "contains": {
+          "kinds": "keto"
+        }
+      }
+    },
+    {
+      "name": "kit-unknown.json · 허용 모드 intermittent",
+      "body": {
+        "kind": "starving",
+        "facts": "물만 마심(0kcal)"
+      },
+      "expect": {
+        "status": 400,
+        "contains": {
+          "kinds": "intermittent"
+        }
+      }
+    }
+  ]
+}

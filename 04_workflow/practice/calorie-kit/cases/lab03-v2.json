@@ -1,0 +1,107 @@
+{
+  "webhook": "my-diet-rule-check-v2",
+  "cases": [
+    {
+      "name": "module-over-calorie.json · 경고",
+      "body": {
+        "facts": "총 1200kcal 섭취",
+        "draft": "[감량 식단 코칭] 총 1200kcal로 목표 이내입니다. 수분 섭취(물 2L)를 잊지 마세요.",
+        "total_kcal": 1900,
+        "max_kcal": 1500,
+        "max_length": 600,
+        "required_phrases": [
+          "수분 섭취(물 2L)를 잊지 마세요."
+        ]
+      },
+      "expect": {
+        "status": 200,
+        "equals": {
+          "passed": true,
+          "blocking": [],
+          "warnings": [
+            "over_calorie"
+          ]
+        }
+      }
+    },
+    {
+      "name": "module-too-long.json · 경고",
+      "body": {
+        "facts": "총 1200kcal 섭취",
+        "draft": "식단을 균형 있게 유지하세요. 식단을 균형 있게 유지하세요. 식단을 균형 있게 유지하세요. 식단을 균형 있게 유지하세요. 식단을 균형 있게 유지하세요. 식단을 균형 있게 유지하세요. 식단을 균형 있게 유지하세요. 식단을 균형 있게 유지하세요. 식단을 균형 있게 유지하세요. 식단을 균형 있게 유지하세요. 수분 섭취(물 2L)를 잊지 마세요.",
+        "total_kcal": 1200,
+        "max_kcal": 1500,
+        "max_length": 100,
+        "required_phrases": [
+          "수분 섭취(물 2L)를 잊지 마세요."
+        ]
+      },
+      "expect": {
+        "status": 200,
+        "equals": {
+          "passed": true,
+          "blocking": [],
+          "warnings": [
+            "too_long"
+          ]
+        }
+      }
+    },
+    {
+      "name": "module-personal-info.json · 차단 유지",
+      "body": {
+        "facts": "총 1200kcal 섭취",
+        "draft": "[감량 식단 코칭] 연락처 010-1234-5678. 수분 섭취(물 2L)를 잊지 마세요.",
+        "total_kcal": 1200,
+        "max_kcal": 1500,
+        "max_length": 600,
+        "required_phrases": [
+          "수분 섭취(물 2L)를 잊지 마세요."
+        ]
+      },
+      "expect": {
+        "status": 200,
+        "equals": {
+          "passed": false,
+          "blocking": [
+            "personal_info"
+          ],
+          "warnings": []
+        }
+      }
+    },
+    {
+      "name": "kit-over-calorie · v2 사용",
+      "body": {
+        "kind": "cutting",
+        "facts": "아침: 오트밀(600kcal) / 점심: 덮밥(700kcal) / 저녁: 샐러드(400kcal)",
+        "request": "칼로리 초과 식단 점검"
+      },
+      "expect": {
+        "status": 200,
+        "equals": {
+          "kind": "cutting",
+          "published": true
+        }
+      },
+      "webhook": "my-diet-kit"
+    },
+    {
+      "name": "sms-phone.json · v1.1 차단 유지",
+      "body": {
+        "facts": "샐러드 450kcal, 코치 연락처 010-9999-8888 포함 요청",
+        "total_kcal": 450
+      },
+      "expect": {
+        "status": 200,
+        "equals": {
+          "published": false
+        },
+        "contains": {
+          "codes": "personal_info"
+        }
+      },
+      "webhook": "my-diet-sms"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "webhook": "my-diet-kit",
+  "cases": [
+    {
+      "name": "kit-cutting.json · 기본 결과와 칼로리 합산",
+      "body": {
+        "kind": "cutting",
+        "facts": "아침: 사과 1개(100kcal), 그릭요거트(150kcal) / 점심: 현미밥 반 공기+닭가슴살 샐러드(450kcal) / 저녁: 삶은 달걀 2개+두유(280kcal)",
+        "request": "오늘 감량 식단 피드백 부탁해요."
+      },
+      "expect": {
+        "status": 200,
+        "equals": {
+          "kind": "cutting",
+          "total_kcal": 980,
+          "published": true,
+          "codes": []
+        },
+        "contains": {
+          "coaching": "[감량 식단 코칭]"
+        }
+      }
+    },
+    {
+      "name": "kit-cutting.json · 필수 수분 안내",
+      "body": {
+        "kind": "cutting",
+        "facts": "아침: 사과 1개(100kcal), 그릭요거트(150kcal) / 점심: 현미밥 반 공기+닭가슴살 샐러드(450kcal) / 저녁: 삶은 달걀 2개+두유(280kcal)",
+        "request": "오늘 감량 식단 피드백 부탁해요."
+      },
+      "expect": {
+        "status": 200,
+        "contains": {
+          "coaching": "수분 섭취"
+        }
+      }
+    },
+    {
+      "name": "kit-bulk.json",
+      "body": {
+        "kind": "bulk",
+        "facts": "아침: 오트밀+프로틴쉐이크(600kcal) / 점심: 소고기 덮밥(900kcal) / 저녁: 연어 스테이크+고구마(850kcal)",
+        "request": "벌크업 식단 점검해 주세요."
+      },
+      "expect": {
+        "status": 200,
+        "equals": {
+          "kind": "bulk",
+          "total_kcal": 2350,
+          "published": true
+        }
+      }
+    },
+    {
+      "name": "kit-keto.json",
+      "body": {
+        "kind": "keto",
+        "facts": "아침: 방탄커피(250kcal) / 점심: 삼겹살 200g+상추(650kcal) / 저녁: 아보카도 연어 샐러드(500kcal)",
+        "request": "키토 식단 평가해 주세요."
+      },
+      "expect": {
+        "status": 200,
+        "equals": {
+          "kind": "keto",
+          "total_kcal": 1400,
+          "published": true
+        }
+      }
+    },
+    {
+      "name": "kit-missing-amount.json",
+      "body": {
+        "kind": "cutting",
+        "facts": "아침: 사과 1개(100kcal) / 점심: 김치찌개(500kcal) / 간식: 아몬드 조금(칼로리 미정)",
+        "request": "식단 확인해 주세요."
+      },
+      "expect": {
+        "status": 200,
+        "equals": {
+          "needs_check_count": 1
+        }
+      }
+    },
+    {
+      "name": "kit-empty.json",
+      "body": {
+        "kind": "cutting",
+        "facts": ""
+      },
+      "expect": {
+        "status": 400
+      }
+    }
+  ]
+}

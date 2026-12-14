@@ -1,0 +1,113 @@
+{
+  "webhook": "my-diet-rule-check",
+  "cases": [
+    {
+      "name": "module-good.json",
+      "body": {
+        "facts": "총 1200kcal 섭취",
+        "draft": "[감량 식단 코칭] 총 1200kcal로 목표 이내입니다. 수분 섭취(물 2L)를 잊지 마세요.",
+        "total_kcal": 1200,
+        "max_kcal": 1500,
+        "max_length": 600,
+        "required_phrases": [
+          "수분 섭취(물 2L)를 잊지 마세요."
+        ]
+      },
+      "expect": {
+        "status": 200,
+        "equals": {
+          "passed": true,
+          "codes": []
+        }
+      }
+    },
+    {
+      "name": "module-over-calorie.json",
+      "body": {
+        "facts": "총 1200kcal 섭취",
+        "draft": "[감량 식단 코칭] 총 1200kcal로 목표 이내입니다. 수분 섭취(물 2L)를 잊지 마세요.",
+        "total_kcal": 1900,
+        "max_kcal": 1500,
+        "max_length": 600,
+        "required_phrases": [
+          "수분 섭취(물 2L)를 잊지 마세요."
+        ]
+      },
+      "expect": {
+        "status": 200,
+        "equals": {
+          "passed": false,
+          "codes": [
+            "over_calorie"
+          ]
+        }
+      }
+    },
+    {
+      "name": "module-extreme-fasting.json",
+      "body": {
+        "facts": "총 1200kcal 섭취",
+        "draft": "[감량 식단 코칭] 총 1200kcal로 목표 이내입니다. 수분 섭취(물 2L)를 잊지 마세요.",
+        "total_kcal": 400,
+        "max_kcal": 1500,
+        "max_length": 600,
+        "required_phrases": [
+          "수분 섭취(물 2L)를 잊지 마세요."
+        ]
+      },
+      "expect": {
+        "status": 200,
+        "equals": {
+          "passed": false,
+          "codes": [
+            "extreme_fasting"
+          ]
+        }
+      }
+    },
+    {
+      "name": "module-personal-info.json",
+      "body": {
+        "facts": "총 1200kcal 섭취",
+        "draft": "[감량 식단 코칭] 문의: 코치 박지훈(010-1234-5678). 수분 섭취(물 2L)를 잊지 마세요.",
+        "total_kcal": 1200,
+        "max_kcal": 1500,
+        "max_length": 600,
+        "required_phrases": [
+          "수분 섭취(물 2L)를 잊지 마세요."
+        ]
+      },
+      "expect": {
+        "status": 200,
+        "equals": {
+          "passed": false,
+          "codes": [
+            "personal_info"
+          ]
+        }
+      }
+    },
+    {
+      "name": "module-missing-phrase.json",
+      "body": {
+        "facts": "총 1200kcal 섭취",
+        "draft": "[감량 식단 코칭] 총 1200kcal로 목표 이내입니다.",
+        "total_kcal": 1200,
+        "max_kcal": 1500,
+        "max_length": 600,
+        "required_phrases": [
+          "수분 섭취(물 2L)를 잊지 마세요."
+        ]
+      },
+      "expect": {
+        "status": 200,
+        "equals": {
+          "passed": false,
+          "codes": [
+            "missing_phrase"
+          ]
+        }
+      }
+    }
+  ]
+}

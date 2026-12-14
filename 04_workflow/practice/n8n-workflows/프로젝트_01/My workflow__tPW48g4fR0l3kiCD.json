@@ -1,0 +1,25 @@
+{
+  "updatedAt": "2026-10-15 03:14:48",
+  "createdAt": "2026-10-15 03:12:41.122",
+  "id": "tPW48g4fR0l3kiCD",
+  "name": "My workflow",
+  "description": null,
+  "active": false,
+  "isArchived": true,
+  "nodes": [],
+  "connections": {},
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "2d351860-9443-4fc4-b942-6e3af7f4c405",
+  "activeVersionId": null,
+  "versionCounter": 3,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": []
+}

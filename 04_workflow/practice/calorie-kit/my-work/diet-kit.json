@@ -1,0 +1,444 @@
+{
+  "name": "My Diet Kit",
+  "nodes": [
+    {
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "my-diet-kit",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "name": "Has kind and facts?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        420,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-kind",
+              "leftValue": "={{ ($json.body?.kind ?? $json.kind ?? '').toString().trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cond-facts",
+              "leftValue": "={{ ($json.body?.facts ?? $json.facts ?? '').toString().trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Reject empty",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        640,
+        480
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: 'kind and facts are required' } }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "name": "Kind settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body ?? $input.first().json;\nconst kind = String(body.kind || '').trim();\nconst facts = String(body.facts || '').trim();\nconst request = String(body.request || '식단 피드백을 작성해 주세요.').trim();\n\nconst table = {\n  cutting: {\n    prefix: '[감량 식단 코칭]',\n    max_kcal: 1500,\n    max_length: 600,\n    required_phrases: ['수분 섭취(물 2L)를 잊지 마세요.']\n  },\n  bulk: {\n    prefix: '[벌크업 식단 코칭]',\n    max_kcal: 2800,\n    max_length: 600,\n    required_phrases: ['운동 직후 탄수화물과 단백질을 보충하세요.']\n  },\n  keto: {\n    prefix: '[키토제닉 코칭]',\n    max_kcal: 1800,\n    max_length: 500,\n    required_phrases: ['당류와 정제 탄수화물 제한을 유지하세요.']\n  },\n  intermittent: {\n    prefix: '[16:8 단식 코칭]',\n    max_kcal: 1600,\n    max_length: 600,\n    required_phrases: ['공복 시간에는 물과 블랙커피만 허용됩니다.']\n  }\n};\n\nconst kinds = Object.keys(table);\nconst setting = table[kind] || null;\n\nconst segments = facts\n  .split(/[\\/\\n,]+/)\n  .map(s => s.trim())\n  .filter(Boolean);\n\nlet total_kcal = 0;\nlet needs_check_count = 0;\nconst items = [];\n\nfor (const seg of segments) {\n  const cleaned = seg.replace(/^(?:\\d{1,2}:\\d{2}\\s*)?(?:아침|점심|저녁|간식|야식|Breakfast|Lunch|Dinner|Snack)\\s*[:：]\\s*/i, '').trim();\n  if (!cleaned) continue;\n\n  const matches = [...cleaned.matchAll(/(\\d+)\\s*kcal/gi)];\n  if (matches.length > 0) {\n    const kcal = matches.reduce((acc, m) => acc + Number(m[1]), 0);\n    total_kcal += kcal;\n    items.push({ raw: cleaned, kcal, needs_check: false });\n  } else {\n    needs_check_count += 1;\n    items.push({ raw: cleaned, kcal: 0, needs_check: true });\n  }\n}\n\nreturn [{\n  json: {\n    kind,\n    known: Boolean(setting),\n    kinds,\n    facts,\n    request,\n    total_kcal,\n    needs_check_count,\n    items,\n    ...(setting || { prefix: '', max_kcal: 0, max_length: 600, required_phrases: [] })\n  }\n}];"
+      }
+    },
+    {
+      "name": "Known kind?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        860,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-known",
+              "leftValue": "={{ $json.known }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Reject unknown kind",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1080,
+        360
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: 'unknown kind', kind: $json.kind, kinds: $json.kinds } }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "name": "Writer agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1080,
+        140
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ '다이어트 모드: ' + $json.kind + '\\n식단 기록: ' + $json.facts + '\\n총 섭취 칼로리: ' + $json.total_kcal + 'kcal (목표 상한: ' + $json.max_kcal + 'kcal)\\n확인 필요 항목 수: ' + $json.needs_check_count + '\\n요청사항: ' + $json.request + '\\n\\n위 정보를 바탕으로 코칭 피드백 문장만 출력하세요.' }}",
+        "options": {
+          "systemMessage": "={{ '당신은 전문 다이어트 식단 코치입니다. 반드시 다음 규칙을 모두 지켜 한 단락의 코칭 메시지를 작성하세요.\\n1. 반드시 정확히 다음 머리말로 시작하세요: ' + $json.prefix + '\\n2. 본문에 총 칼로리(' + $json.total_kcal + 'kcal)와 식단 평가 내용을 자연스럽게 포함하세요.\\n3. 다음 필수 문구를 글자 그대로 반드시 포함하세요: ' + ($json.required_phrases || []).join(' ') + '\\n4. 전화번호, 이메일 등 개인정보나 극단적인 단식 강요 문구를 절대 넣지 마세요.\\n5. 전체 길이는 ' + $json.max_length + '자 이내(공백 포함 200~350자 권장)로 작성하세요.' }}"
+        }
+      }
+    },
+    {
+      "name": "OpenAI chat model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1080,
+        320
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "openAiCourse0001",
+          "name": "OpenAI (.env)"
+        }
+      }
+    },
+    {
+      "name": "Build draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        140
+      ],
+      "parameters": {
+        "jsCode": "const meta = $('Kind settings').first().json;\nlet draft = String($json.output ?? $json.text ?? '').trim().replace(/^```\\w*\\s*|```$/g, '').trim();\nif (meta.prefix && !draft.startsWith(meta.prefix)) {\n  draft = `${meta.prefix} ${draft}`.trim();\n}\nfor (const phrase of (meta.required_phrases || [])) {\n  if (!draft.includes(phrase)) {\n    draft = `${draft} ${phrase}`.trim();\n  }\n}\nreturn [{ json: { draft } }];"
+      }
+    },
+    {
+      "name": "Rule check module",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1520,
+        140
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "modDietRuleCheck02"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "facts": "={{ $('Kind settings').first().json.facts }}",
+            "draft": "={{ $json.draft }}",
+            "total_kcal": "={{ $('Kind settings').first().json.total_kcal }}",
+            "max_kcal": "={{ $('Kind settings').first().json.max_kcal }}",
+            "max_length": "={{ $('Kind settings').first().json.max_length }}",
+            "required_phrases": "={{ $('Kind settings').first().json.required_phrases }}",
+            "banned_foods": "={{ $('Webhook').first().json.body?.banned_foods ?? [] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "facts",
+              "displayName": "facts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "draft",
+              "displayName": "draft",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "total_kcal",
+              "displayName": "total_kcal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "max_kcal",
+              "displayName": "max_kcal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "max_length",
+              "displayName": "max_length",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "required_phrases",
+              "displayName": "required_phrases",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array",
+              "removed": false
+            },
+            {
+              "id": "banned_foods",
+              "displayName": "banned_foods",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Build result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1740,
+        140
+      ],
+      "parameters": {
+        "jsCode": "const meta = $('Kind settings').first().json;\nconst draft = $('Build draft').first().json.draft;\nconst review = $json;\nconst published = review.passed === true;\nreturn [{ json: {\n  kind: meta.kind,\n  total_kcal: meta.total_kcal,\n  needs_check_count: meta.needs_check_count,\n  route: published ? '게시 가능' : '담당자 확인',\n  published,\n  coaching: draft,\n  codes: [...(review.blocking ?? []), ...(review.warnings ?? [])]\n} }];"
+      }
+    },
+    {
+      "name": "Send result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1960,
+        140
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Has kind and facts?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has kind and facts?": {
+      "main": [
+        [
+          {
+            "node": "Kind settings",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject empty",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kind settings": {
+      "main": [
+        [
+          {
+            "node": "Known kind?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Known kind?": {
+      "main": [
+        [
+          {
+            "node": "Writer agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject unknown kind",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI chat model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Writer agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Writer agent": {
+      "main": [
+        [
+          {
+            "node": "Build draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build draft": {
+      "main": [
+        [
+          {
+            "node": "Rule check module",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rule check module": {
+      "main": [
+        [
+          {
+            "node": "Build result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build result": {
+      "main": [
+        [
+          {
+            "node": "Send result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

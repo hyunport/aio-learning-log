@@ -1,0 +1,12 @@
+n8n 워크플로 JSON 내보내기 (2026-10-18)
+원본: Ubuntu n8n 데이터베이스의 일관된 백업 복사본
+
+프로젝트_01: port hyun <hyunport@gmail.com> (personal)
+
+프로젝트_01/65-00 My first workflow__q6ityrIt0tR6gavL.json | 비활성
+프로젝트_01/65-01 Condition basics__ulISDSWkqnhlvD0f.json | 비활성
+프로젝트_01/65-02 Webhook request router__U6ikPZXegZ0wLpaL.json | 비활성
+프로젝트_01/65-02 Webhook request router__vQ1pIAy9uUYVs3z3.json | 비활성
+프로젝트_01/65-03 AI request flow__JfNCBLGavnFYaEvu.json | 비활성
+프로젝트_01/66-agy__w66agyWorkflow01.json | 활성
+프로젝트_01/My workflow__tPW48g4fR0l3kiCD.json | 비활성

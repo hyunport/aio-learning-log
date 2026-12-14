@@ -1,0 +1,10 @@
+{
+  "facts": "총 1900kcal 섭취",
+  "draft": "[감량 식단 코칭] 오늘 섭취량이 1900kcal입니다. 수분 섭취(물 2L)를 잊지 마세요.",
+  "total_kcal": 1900,
+  "max_kcal": 1500,
+  "max_length": 600,
+  "required_phrases": [
+    "수분 섭취(물 2L)를 잊지 마세요."
+  ]
+}

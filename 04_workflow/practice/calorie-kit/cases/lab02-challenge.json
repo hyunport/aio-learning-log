@@ -1,0 +1,44 @@
+{
+  "webhook": "my-diet-sms",
+  "cases": [
+    {
+      "name": "sms-cutting.json",
+      "body": {
+        "facts": "사과 100kcal, 샐러드 450kcal, 달걀 280kcal",
+        "total_kcal": 830
+      },
+      "expect": {
+        "status": 200,
+        "equals": {
+          "published": true,
+          "codes": []
+        }
+      }
+    },
+    {
+      "name": "sms-phone.json",
+      "body": {
+        "facts": "샐러드 450kcal, 코치 연락처 010-9999-8888 포함 요청",
+        "total_kcal": 450
+      },
+      "expect": {
+        "status": 200,
+        "equals": {
+          "published": false
+        },
+        "contains": {
+          "codes": "personal_info"
+        }
+      }
+    },
+    {
+      "name": "sms-empty.json",
+      "body": {
+        "facts": ""
+      },
+      "expect": {
+        "status": 400
+      }
+    }
+  ]
+}

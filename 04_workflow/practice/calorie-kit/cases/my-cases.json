@@ -1,0 +1,80 @@
+{
+  "webhook": "my-diet-rule-check",
+  "cases": [
+    {
+      "name": "0kcal 음식 혼합 · 총합은 정상",
+      "body": {
+        "kind": "bulk",
+        "facts": "아침: 물(0kcal) / 점심: 닭가슴살 덮밥(650kcal) / 저녁: 연어 샐러드(550kcal)",
+        "request": "0kcal 음료가 포함된 식단"
+      },
+      "expect": {
+        "status": 200,
+        "equals": {
+          "kind": "bulk",
+          "total_kcal": 1200,
+          "published": true
+        }
+      },
+      "webhook": "my-diet-kit"
+    },
+    {
+      "name": "연락처와 칼로리 초과 동시 발생",
+      "body": {
+        "facts": "총 1200kcal 섭취",
+        "draft": "[감량 식단 코칭] 연락처 010-1234-5678. 수분 섭취(물 2L)를 잊지 마세요.",
+        "total_kcal": 1900,
+        "max_kcal": 1500,
+        "max_length": 600,
+        "required_phrases": [
+          "수분 섭취(물 2L)를 잊지 마세요."
+        ]
+      },
+      "expect": {
+        "status": 200,
+        "equals": {
+          "passed": false
+        },
+        "contains": {
+          "codes": "personal_info"
+        }
+      }
+    },
+    {
+      "name": "연락처와 칼로리 초과 · 두 코드 확인",
+      "body": {
+        "facts": "총 1200kcal 섭취",
+        "draft": "[감량 식단 코칭] 연락처 010-1234-5678. 수분 섭취(물 2L)를 잊지 마세요.",
+        "total_kcal": 1900,
+        "max_kcal": 1500,
+        "max_length": 600,
+        "required_phrases": [
+          "수분 섭취(물 2L)를 잊지 마세요."
+        ]
+      },
+      "expect": {
+        "status": 200,
+        "contains": {
+          "codes": "over_calorie"
+        }
+      }
+    },
+    {
+      "name": "영어 식단의 kcal 합산",
+      "body": {
+        "kind": "bulk",
+        "facts": "Breakfast: oats (600kcal) / Lunch: chicken rice (700kcal) / Dinner: salmon (600kcal)",
+        "request": "Please review my meal plan."
+      },
+      "expect": {
+        "status": 200,
+        "equals": {
+          "kind": "bulk",
+          "total_kcal": 1900,
+          "published": true
+        }
+      },
+      "webhook": "my-diet-kit"
+    }
+  ]
+}

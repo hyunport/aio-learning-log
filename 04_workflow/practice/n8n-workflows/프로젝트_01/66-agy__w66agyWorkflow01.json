@@ -1,0 +1,316 @@
+{
+  "updatedAt": "2026-10-16 08:37:45",
+  "createdAt": "2026-10-16 03:22:53.029",
+  "id": "w66agyWorkflow01",
+  "name": "66-agy",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -120
+      ],
+      "id": "e11d4e41-6e35-46f9-bbfa-61c0ec028a01",
+      "name": "Start"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b78b0561-1ff7-4ef8-a15d-85265e3cb7a1",
+              "name": "title",
+              "value": "10월 16일 주간 회의",
+              "type": "string"
+            },
+            {
+              "id": "31b1c7dc-4db2-4ca2-a396-d66a98fb4289",
+              "name": "notes",
+              "value": "참석: 김민지, 이준호, 박서연. 1) 신규 고객 문의 응답 템플릿을 이준호가 금요일까지 정리한다. 2) 박서연은 다음 주 월요일까지 VPN 장애 보고서를 작성한다. 3) 서버 점검 일정은 김민지가 오늘 중 공지한다. 4) 회의실 예약 규칙 개선은 담당자를 다음 회의에서 정한다. 다음 회의는 10월 23일.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        -120
+      ],
+      "id": "c1f727b2-386d-4952-b88d-cf4f63c87895",
+      "name": "Sample Meeting"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "66-agy",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        80
+      ],
+      "id": "c3c17991-1bf8-5a91-abf1-f1cfdf0f12be",
+      "name": "Meeting webhook",
+      "webhookId": "f65c6c90-0042-57c2-832a-bce70f02d66b"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a65c3a2e-b4c8-5087-a475-c6a858d9b7d6",
+              "name": "llm_url",
+              "value": "https://api.openai.com/v1",
+              "type": "string"
+            },
+            {
+              "id": "e30dbc5a-e549-5565-9f8f-96e55670f69f",
+              "name": "model",
+              "value": "gpt-4.1-mini",
+              "type": "string"
+            },
+            {
+              "id": "4ef048c7-0ac0-5913-b743-12cda43aa2b2",
+              "name": "title",
+              "value": "={{ $json.body?.title || $json.title || '제목 없음' }}",
+              "type": "string"
+            },
+            {
+              "id": "b901c535-f38f-5a59-975a-05074ce8044c",
+              "name": "notes",
+              "value": "={{ $json.body?.notes || $json.body?.text || $json.notes || $json.text || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "9f1fe720-925b-5518-9038-88631e8fc018",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "41964561-0243-53d7-b1cd-0e64054d7460",
+              "leftValue": "={{ $json.notes }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ceaaa37c-8541-574a-9fae-1bc55fd90a2a",
+      "name": "Has notes?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"error\": \"notes is required\" } }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "35a8cb08-bc4c-502f-9176-e6414457c99e",
+      "name": "Reject empty",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.llm_url }}/chat/completions",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $('Settings').first().json.model,\n  temperature: 0,\n  response_format: { type: 'json_schema', json_schema: { name: 'reply', schema: {\n    type: 'object',\n    properties: {\n      attendees: { type: 'array', items: { type: 'string' } },\n      actions: { type: 'array', items: { type: 'object',\n        properties: { task: { type: 'string' }, owner: { type: 'string' }, due: { type: 'string' } },\n        required: ['task', 'owner', 'due'] } },\n    },\n    required: ['actions', 'attendees'],\n  } } },\n  messages: [\n    { role: 'system', content: \"Extract action items and attendees from the meeting notes. Answer in JSON: {\\\"attendees\\\": [str], \\\"actions\\\": [{\\\"task\\\": str, \\\"owner\\\": str, \\\"due\\\": str}]}. Write task in Korean. Use \\\"미정\\\" when the owner or due date is not stated. Return {\\\"actions\\\": [], \\\"attendees\\\": []} when there is no action item. Also list the attendee names in \\\"attendees\\\" (use [] when not stated).\" },\n    { role: 'user', content: $('Settings').first().json.notes },\n  ],\n}) }}",
+        "options": {
+          "timeout": 180000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi"
+      },
+      "id": "bab5c8f4-53c5-5623-b7c8-1f75f962e60b",
+      "name": "LLM extract actions & attendees",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        -100
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "yS0xepyy8kB7GwNy",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the LLM answer (JSON text) into attendees and action items.\nconst raw = String($input.first().json.choices?.[0]?.message?.content ?? '').trim().replace(/^```(json)?\\s*|```$/g, '');\nlet data;\ntry {\n  data = JSON.parse(raw);\n} catch (error) {\n  return [{ json: { attendees: [], actions: [], count: 0, error: 'answer is not valid JSON' } }];\n}\nconst items = Array.isArray(data) ? data : (data.actions ?? []);\nconst actions = items\n  .filter(item => item && String(item.task ?? '').trim())\n  .map(item => ({\n    task: String(item.task).trim(),\n    owner: String(item.owner || '미정').trim() || '미정',\n    due: String(item.due || '미정').trim() || '미정',\n  }));\nconst attendees = Array.isArray(data.attendees) ? data.attendees.map(name => String(name).trim()).filter(Boolean) : [];\nreturn [{ json: { title: $('Settings').first().json.title, attendees, actions, count: actions.length } }];"
+      },
+      "id": "2d12968a-6877-53a7-a7e4-ec7c51d893b1",
+      "name": "Parse actions & attendees",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "155b7034-4293-50ca-a6f6-71db885a2e06",
+      "name": "Send result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        -100
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Sample Meeting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample Meeting": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meeting webhook": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Has notes?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has notes?": {
+      "main": [
+        [
+          {
+            "node": "LLM extract actions & attendees",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject empty",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM extract actions & attendees": {
+      "main": [
+        [
+          {
+            "node": "Parse actions & attendees",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse actions & attendees": {
+      "main": [
+        [
+          {
+            "node": "Send result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "bb49e954-4794-4cfe-a436-627eac0b645c",
+  "activeVersionId": "bb49e954-4794-4cfe-a436-627eac0b645c",
+  "versionCounter": 2,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": []
+}
