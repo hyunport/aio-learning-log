@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+pydantic-settings
+python-dotenv
+httpx
+openai
+google-genai
+streamlit
+pandas
+pypdf
+supabase
+psycopg[binary]
+redis
+mcp
+langgraph
+pytest
