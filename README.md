@@ -31,3 +31,11 @@
 - 수업 중에 올리던 `aidevs`(2026-07-10 ~ 10-02)와 `mini_agent`(2026-09-15 ~ 09-21) 저장소를 커밋 기록째 합쳤습니다. 그 커밋들은 원래 날짜 그대로입니다.
 - 나머지는 노트북·맥북 백업에 있던 것을 2026-12-13에 옮겼습니다. 커밋 메시지에 "백업에서 옮김"이라고 적었습니다.
 - 실행에 필요한 키는 들어 있지 않습니다. 각 폴더의 `.env.example`을 복사해 직접 채워야 합니다.
+
+## 핵심 정리 (Velog)
+
+- [Course 1 | 웹 서비스 기본 구조: 화면 ↔ API ↔ 인증을 왜 나눠야 할까?](https://velog.io/@hyunport/Course-1-%EC%9B%B9-%EC%84%9C%EB%B9%84%EC%8A%A4-%EA%B8%B0%EB%B3%B8-%EA%B5%AC%EC%A1%B0-%ED%99%94%EB%A9%B4-API-%EC%9D%B8%EC%A6%9D%EC%9D%84-%EC%99%9C-%EB%82%98%EB%88%A0%EC%95%BC-%ED%95%A0%EA%B9%8C)
+- [Course 2 | 데이터 저장 지도: PostgreSQL · Supabase · Redis · Vector DB 언제 뭘 쓰나?](https://velog.io/@hyunport/Course-2-%EB%8D%B0%EC%9D%B4%ED%84%B0-%EC%A0%80%EC%9E%A5-%EC%A7%80%EB%8F%84-PostgreSQL-Supabase-Redis-Vector-DB-%EC%96%B8%EC%A0%9C-%EB%AD%98-%EC%93%B0%EB%82%98)
+- [Course 3 | AI에게 RAG · Tool · MCP · Memory, 언제 무엇을 붙여야 할까?](https://velog.io/@hyunport/Course-3-AI%EC%97%90%EA%B2%8C-RAG-Tool-MCP-Memory-%EC%96%B8%EC%A0%9C-%EB%AC%B4%EC%97%87%EC%9D%84-%EB%B6%99%EC%97%AC%EC%95%BC-%ED%95%A0%EA%B9%8C)
+- [Course 4 | 단일 Agent에서 멀티 Agent로, 언제 나눠야 할까?](https://velog.io/@hyunport/Course-4-%EB%8B%A8%EC%9D%BC-Agent%EC%97%90%EC%84%9C-%EB%A9%80%ED%8B%B0-Agent%EB%A1%9C-%EC%96%B8%EC%A0%9C-%EB%82%98%EB%88%A0%EC%95%BC-%ED%95%A0%EA%B9%8C)
+- [Course 5 | "내 PC에서는 되는데?"를 없애는 Docker Compose 핵심 3가지](https://velog.io/@hyunport/Course-5-%EB%82%B4-PC%EC%97%9C%EC%84%9C%EB%8A%94-%EB%90%98%EB%8A%94%EB%8D%B0%EB%A5%BC-%EC%97%86%EC%95%A0%EB%8A%94-Docker-Compose-%ED%95%B5%EC%8B%AC-3%EA%B0%80%EC%A7%80)
